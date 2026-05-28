@@ -1,7 +1,8 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional, Dict
 from datetime import datetime
 from app.models.user import SubscriptionTier
+import re
 
 
 class UserCreate(BaseModel):
@@ -9,6 +10,23 @@ class UserCreate(BaseModel):
     password: str
     full_name: Optional[str] = Field(None, max_length=100)
     company_name: Optional[str] = Field(None, max_length=100)
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        errors = []
+        if len(v) < 8:
+            errors.append("at least 8 characters")
+        if not re.search(r'[A-Z]', v):
+            errors.append("at least one uppercase letter")
+        if not re.search(r'\d', v):
+            errors.append("at least one digit")
+        if not re.search(r'[!@#$%^&*]', v):
+            errors.append("at least one special character (!@#$%^&*)")
+        if errors:
+            raise ValueError("Password must contain: " + ", ".join(errors))
+        return v
+
+
 
 
 class UserLogin(BaseModel):

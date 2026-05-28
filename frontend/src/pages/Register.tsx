@@ -24,10 +24,25 @@ export default function Register() {
       await authApi.register(formData)
       navigate('/login')
     } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.data?.detail) {
-        setError(err.response.data.detail)
+      if (axios.isAxiosError(err)) {
+        const detail = err.response?.data?.detail
+ 
+        if (!err.response) {
+          setError('Connection timed out. Please check your internet and try again.')
+        } else if (typeof detail === 'string') {
+          setError(detail)
+        } else if (Array.isArray(detail)) {
+          const messages = detail.map((e: { msg?: string }) => e.msg ?? 'Invalid input')
+          setError(messages.join(' · '))
+        } else if (err.response.status === 422) {
+          setError('Please check your inputs and try again.')
+        } else if (err.response.status >= 500) {
+          setError('Server error. Please try again later.')
+        } else {
+          setError('Registration failed. Please try again.')
+        }
       } else {
-        setError('Registration failed. Please try again.')
+        setError('An unexpected error occurred. Please try again.')
       }
     } finally {
       setLoading(false)
