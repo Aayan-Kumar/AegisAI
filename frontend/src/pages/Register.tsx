@@ -28,19 +28,24 @@ export default function Register() {
         const detail = err.response?.data?.detail
  
         if (!err.response) {
-          setError('Connection timed out. Please check your internet and try again.')
-        } else if (typeof detail === 'string') {
-          setError(detail)
-        } else if (Array.isArray(detail)) {
-          const messages = detail.map((e: { msg?: string }) => e.msg ?? 'Invalid input')
-          setError(messages.join(' · '))
-        } else if (err.response.status === 422) {
-          setError('Please check your inputs and try again.')
-        } else if (err.response.status >= 500) {
-          setError('Server error. Please try again later.')
-        } else {
-          setError('Registration failed. Please try again.')
-        }
+  setError("Connection timed out. Please try again.")
+} else {
+  const { status, data } = err.response
+  const detail = data?.detail
+
+  if (Array.isArray(detail)) {
+    const messages = detail.map((e: any) => e.msg).join(", ")
+    setError(messages)
+  } else if (typeof detail === "string") {
+    setError(detail)
+  } else if (status >= 500) {
+    setError("Server error. Please try again later.")
+  } else if (status === 422) {
+    setError("Invalid input provided.")
+  } else {
+    setError("Registration failed. Please try again.")
+  }
+}
       } else {
         setError('An unexpected error occurred. Please try again.')
       }
